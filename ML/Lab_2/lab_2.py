@@ -16,6 +16,7 @@ OUTPUT_DIR_PCA = f"{RELATIVE_PATH}/pca_plots"
 DEPTH = [3,5,7]
 
 def read_dataset(dataset_path=DATASET_PATH):
+    print(f"\n==== Loading dataset: {DATASET_NAME} ====")
     dataset_name = dataset_path.split("/")[-1].replace(".csv", "")
     print(f"\n==== {dataset_name} ====")
     return pd.read_csv(dataset_path)
