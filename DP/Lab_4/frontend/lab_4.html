@@ -9,7 +9,7 @@
 <body>
     <div class="container">
         <h1>RSA Шифрування/Дешифрування</h1>
-        
+       
         <div class="key-generation-section">
             <h2>Генерація ключів</h2>
             <div class="input-section">
@@ -24,7 +24,7 @@
                 </div>
             </div>
             <button id="generate-keys-button" class="action-button">Генерувати ключі</button>
-            
+           
             <div class="keys-output-section" style="display: none;">
                 <div class="input-section">
                     <label for="public-key">Публічний ключ:</label>
@@ -32,7 +32,11 @@
                         <textarea id="public-key" class="key-textarea" placeholder="-----BEGIN PUBLIC KEY-----
 ...
 -----END PUBLIC KEY-----" readonly></textarea>
-                        <button id="download-public-key" class="download-key-button">Завантажити</button>
+                        <div class="button-group">
+                            <button id="download-public-key" class="download-key-button">Завантажити</button>
+                            <br>
+                            <button id="copy-public-key" class="download-key-button">Копіювати</button>
+                        </div>
                     </div>
                 </div>
                 <div class="input-section">
@@ -41,16 +45,19 @@
                         <textarea id="private-key" class="key-textarea" placeholder="-----BEGIN PRIVATE KEY-----
 ...
 -----END PRIVATE KEY-----" readonly></textarea>
-                        <button id="download-private-key" class="download-key-button">Завантажити</button>
+                        <div class="button-group">
+                            <button id="download-private-key" class="download-key-button">Завантажити</button>
+                            <br>
+                            <button id="copy-private-key" class="download-key-button">Копіювати</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-
         <div class="sections">
             <div class="section">
                 <h2>Шифрування</h2>
-               
+              
                 <div class="input-section">
                     <label for="encrypt-data">Введіть дані для шифрування:</label>
                     <div class="input-group">
@@ -78,7 +85,7 @@
             </div>
             <div class="section">
                 <h2>Дешифрування</h2>
-               
+              
                 <div class="input-section">
                     <label for="decrypt-data">Введіть дані для дешифрування (base64 або файл):</label>
                     <div class="input-group">
@@ -108,6 +115,7 @@
         <div id="universal-result-section" class="universal-result-section">
             <h3>Результат</h3>
             <div id="universal-result" class="result"></div>
+            <br><button id="copy-result" class="download-key-button" style="display: none;">Копіювати результат</button>
             <div id="tracking"></div>
             <button id="load-more" class="action-button" style="display: none;" onclick="loadMore()">Дозавантажити</button>
             <button id="download-button" class="download-button" style="display: none;">Завантажити файл</button>
@@ -127,6 +135,16 @@
         let displayedChunkIndex = 0;
         const chunkSize = 32;
         const batchSize = 1;
+       
+        function readFileAsText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = (e) => reject(new Error('Помилка читання файлу ключа.'));
+                reader.readAsText(file);
+            });
+        }
+       
         function showError(elementId, message) {
             const errorElement = document.getElementById(elementId);
             errorElement.textContent = message;
@@ -276,8 +294,10 @@
             const downloadButton = document.getElementById('download-button');
             const loadMoreButton = document.getElementById('load-more');
             const tracking = document.getElementById('tracking');
+            const copyResultButton = document.getElementById('copy-result');
             resultSection.style.display = 'block';
             downloadButton.style.display = 'inline-block';
+            copyResultButton.style.display = 'inline-block';
             resultDiv.textContent = '';
             currentBlob = blob;
             currentFilename = filename;
@@ -307,10 +327,12 @@
             const downloadButton = document.getElementById('download-button');
             const loadMoreButton = document.getElementById('load-more');
             const tracking = document.getElementById('tracking');
+            const copyResultButton = document.getElementById('copy-result');
             resultSection.style.display = 'none';
             resultDiv.textContent = '';
             downloadButton.style.display = 'none';
             loadMoreButton.style.display = 'none';
+            copyResultButton.style.display = 'none';
             tracking.textContent = '';
             resultChunks = [];
             displayedChunkIndex = 0;
@@ -362,6 +384,46 @@
             if (privateKeyText) {
                 const blob = new Blob([privateKeyText], { type: 'text/plain' });
                 await downloadBlob(blob, 'private_key.pem');
+            }
+        });
+        // Функція для копіювання тексту з тимчасовим повідомленням
+        function copyToClipboard(text, buttonId) {
+            navigator.clipboard.writeText(text).then(() => {
+                const button = document.getElementById(buttonId);
+                const originalText = button.textContent;
+                button.textContent = 'Скопійовано!';
+                button.style.backgroundColor = '#4CAF50'; // Зелений для успіху
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.backgroundColor = ''; // Повернути оригінальний колір
+                }, 2000);
+            }).catch(err => {
+                console.error('Помилка копіювання: ', err);
+                alert('Не вдалося скопіювати текст. Спробуйте вручну.');
+            });
+        }
+        // Копіювання ключів
+        document.getElementById('copy-public-key').addEventListener('click', () => {
+            const text = document.getElementById('public-key').value;
+            if (text.trim()) {
+                copyToClipboard(text, 'copy-public-key');
+            } else {
+                alert('Спочатку згенеруйте ключі.');
+            }
+        });
+        document.getElementById('copy-private-key').addEventListener('click', () => {
+            const text = document.getElementById('private-key').value;
+            if (text.trim()) {
+                copyToClipboard(text, 'copy-private-key');
+            } else {
+                alert('Спочатку згенеруйте ключі.');
+            }
+        });
+        // Копіювання результату
+        document.getElementById('copy-result').addEventListener('click', () => {
+            const text = document.getElementById('universal-result').textContent;
+            if (text.trim()) {
+                copyToClipboard(text, 'copy-result');
             }
         });
         document.getElementById('encrypt-button').addEventListener('click', async () => {
@@ -437,7 +499,7 @@
             } catch (e) {
                 clearUniversalResult();
                 const errorMessage = e.message || e.toString();
-                
+              
                 if (errorMessage.includes('no BEGIN PUBLIC KEY/END PUBLIC KEY delimiters')) {
                     showError('encrypt-public-key-error', 'Помилка шифрування: Невірний формат публічного ключа. Перевірте, чи це PEM-файл з delimiters BEGIN/END PUBLIC KEY.');
                 } else if (errorMessage.includes('Unable to load PEM file') || errorMessage.includes('MalformedFraming')) {
@@ -471,12 +533,20 @@
                 hasError = true;
             }
             if (hasError) return;
-            if (!decryptPrivateKeyIsFile) {
-                const keyText = privateKeyInput.value.trim();
-                if (keyText.includes('-----BEGIN PUBLIC KEY-----')) {
-                    showError('decrypt-private-key-error', 'Помилка дешифрування: Введено публічний ключ замість приватного. Використовуйте приватний ключ для дешифрування.');
+            let keyText = '';
+            if (decryptPrivateKeyIsFile) {
+                try {
+                    keyText = await readFileAsText(privateKeyInput.files[0]);
+                } catch (e) {
+                    showError('decrypt-private-key-error', e.message);
                     return;
                 }
+            } else {
+                keyText = privateKeyInput.value.trim();
+            }
+            if (keyText.includes('-----BEGIN PUBLIC KEY-----')) {
+                showError('decrypt-private-key-error', 'Помилка дешифрування: Введено публічний ключ замість приватного. Використовуйте приватний ключ для дешифрування.');
+                return;
             }
             try {
                 const timestamp = getTimestamp();
@@ -498,7 +568,6 @@
                     formData.append('encrypted_file', dataInput.files[0]);
                 }
                 if (!decryptPrivateKeyIsFile) {
-                    const keyText = privateKeyInput.value.trim();
                     const keyBlob = new Blob([keyText], { type: 'text/plain' });
                     formData.append('private_key_file', keyBlob, `private_key_${timestamp}.pem`);
                 } else {
@@ -534,7 +603,7 @@
             } catch (e) {
                 clearUniversalResult();
                 const errorMessage = e.message || e.toString();
-                
+              
                 if (errorMessage.includes('no BEGIN PRIVATE KEY/END PRIVATE KEY delimiters')) {
                     showError('decrypt-private-key-error', 'Помилка дешифрування: Невірний формат приватного ключа. Перевірте, чи це PEM-файл з delimiters BEGIN/END PRIVATE KEY.');
                 } else if (errorMessage.includes('Unable to load PEM file') || errorMessage.includes('MalformedFraming')) {
