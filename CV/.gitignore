@@ -1,0 +1,6 @@
+
+# Lab 3 saved model (large)
+Lab_3/outputs/*.keras
+# Lab 4 data and saved model (large)
+Lab_4/data/
+Lab_4/outputs/*.keras
