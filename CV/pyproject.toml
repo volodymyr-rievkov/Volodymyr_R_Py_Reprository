@@ -8,6 +8,8 @@ dependencies = [
     "matplotlib>=3.11.2",
     "numpy>=2.5.4",
     "opencv-python>=5.0.0.93",
+    "scikit-learn>=1.9.1",
+    "tensorflow>=2.21.0",
 ]
 
 [tool.ruff]
