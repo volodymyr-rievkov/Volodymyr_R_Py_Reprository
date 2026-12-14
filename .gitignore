@@ -10,3 +10,10 @@ __pycache__
 
 */logs
 .tokensave/
+# cleanup
+venv/
+outputs/
+*.keras
+*.enc
+*.log
+DP/Lab_*/utils/files/test_*
